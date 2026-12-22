@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -109,7 +109,6 @@ html_content = """<!DOCTYPE html>
       <button type="button" class="tab-btn" onclick="switchTab('ig', this)">2. IG Post Generator (4 Minggu)</button>
     </div>
 
-    <!-- PANEL 1: CRM -->
     <div id="panel-crm" class="panel active">
       <div class="card">
         <h2>Input Prospek & Generator Balasan Cepat</h2>
@@ -214,7 +213,6 @@ html_content = """<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- PANEL 2: IG POST GENERATOR -->
     <div id="panel-ig" class="panel">
       <div class="card">
         <h2>Bank Konten 4 Minggu (2 Reels + 1 Carousel / Minggu)</h2>
@@ -254,9 +252,7 @@ html_content = """<!DOCTYPE html>
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       el.classList.add("active");
       document.getElementById("panel-" + tab).classList.add("active");
-      if (tab === "ig") {
-        renderPosts();
-      }
+      if (tab === "ig") renderPosts();
     }
 
     function showToast(msg) {
@@ -271,11 +267,11 @@ html_content = """<!DOCTYPE html>
       const name = rawName ? rawName.split("/")[0].trim() : "Kak";
       return {
         komen: "Siap Kak! Detail & contoh tampilannya sudah saya kirim ke DM ya 🙏 Atau bisa langsung cek di link bio.",
-        dm_wa: "Siap " + name + ", detail & alur 4 langkahnya ada di " + LP_URL + " (promo akhir tahun Rp99.000/tahun s.d. 31 Desember 2026).\\n\\nBiar saya kirimkan contoh tampilannya & enak buat FU kalau sempat cek, boleh share nomor WA aktifnya?",
-        wa_open: "Halo " + name + ", ini Chef Warman dari jalur Aplikasi Tim Persiapan 🙏 Tadi di IG sempat lihat ya?\\n\\nBiar pas, dapur Kakak jenis apa (SPPG/MBG, katering, atau restoran) dan berapa orang crew-nya?",
-        fu1: "Halo " + name + ", izin menyapa lagi ya. Kemarin sempat cek info di " + LP_URL + "?\\n\\nKalau boleh tahu, kendala harian yang paling sering terasa di tim persiapan sekarang lebih ke pembagian tugas crew, jadwal prep, atau rekapnya?",
-        fu3: "Halo " + name + ", sekadar mengingatkan ya — promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun dari normal Rp375.000/tahun) berlaku sampai 31 Desember 2026 pukul 23.59 WIB.\\n\\nKalau mau langsung dipakai buat merapikan jadwal awal tahun depan, kabari saya ya, nanti langsung saya bantu kirim aksesnya.",
-        fu7: "Halo " + name + ", semoga operasional dapur minggu ini lancar ya. Kalau nanti sudah mulai butuh merapikan jadwal tim persiapan atau mau diskusi kontrol HPP/sistem dapur, nomor saya tetap aktif di sini. Sukses terus!"
+        dm_wa: `Siap ${name}, detail & alur 4 langkahnya ada di ${LP_URL} (promo akhir tahun Rp99.000/tahun s.d. 31 Desember 2026).\n\nBiar saya kirimkan contoh tampilannya & enak buat FU kalau sempat cek, boleh share nomor WA aktifnya?`,
+        wa_open: `Halo ${name}, ini Chef Warman dari jalur Aplikasi Tim Persiapan 🙏 Tadi di IG sempat lihat ya?\n\nBiar pas, dapur Kakak jenis apa (SPPG/MBG, katering, atau restoran) dan berapa orang crew-nya?`,
+        fu1: `Halo ${name}, izin menyapa lagi ya. Kemarin sempat cek info di ${LP_URL}?\n\nKalau boleh tahu, kendala harian yang paling sering terasa di tim persiapan sekarang lebih ke pembagian tugas crew, jadwal prep, atau rekapnya?`,
+        fu3: `Halo ${name}, sekadar mengingatkan ya — promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun dari normal Rp375.000/tahun) berlaku sampai 31 Desember 2026 pukul 23.59 WIB.\n\nKalau mau langsung dipakai buat merapikan jadwal awal tahun depan, kabari saya ya, nanti langsung saya bantu kirim aksesnya.`,
+        fu7: `Halo ${name}, semoga operasional dapur minggu ini lancar ya. Kalau nanti sudah mulai butuh merapikan jadwal tim persiapan atau mau diskusi kontrol HPP/sistem dapur, nomor saya tetap aktif di sini. Sukses terus!`
       };
     }
 
@@ -283,14 +279,12 @@ html_content = """<!DOCTYPE html>
       activeTplKey = key;
       document.querySelectorAll("#tpl-buttons button").forEach(b => b.classList.remove("selected"));
       if (btnEl) btnEl.classList.add("selected");
-      const tpls = getTemplates();
-      document.getElementById("tpl-preview").value = tpls[key] || "";
+      document.getElementById("tpl-preview").value = getTemplates()[key] || "";
     }
 
     function refreshActiveTpl() {
       if (activeTplKey) {
-        const tpls = getTemplates();
-        document.getElementById("tpl-preview").value = tpls[activeTplKey] || "";
+        document.getElementById("tpl-preview").value = getTemplates()[activeTplKey] || "";
       }
     }
 
@@ -301,12 +295,8 @@ html_content = """<!DOCTYPE html>
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Tersalin!");
-      } catch (e) {
-        showToast("Gagal menyalin otomatis, silakan salin manual.");
-      }
+      try { document.execCommand("copy"); showToast("Tersalin!"); }
+      catch (e) { showToast("Gagal menyalin otomatis."); }
       document.body.removeChild(ta);
     }
 
@@ -382,9 +372,9 @@ html_content = """<!DOCTYPE html>
       if (!list.length) { showToast("Belum ada data prospek"); return; }
       const tsv = list.map(l =>
         [l.date, l.name, l.wa, l.channel, l.source, l.kitchen, l.status, l.fu, l.note]
-          .map(v => (v || "").replace(/[\\t\\n\\r]+/g, " "))
-          .join("\\t")
-      ).join("\\n");
+          .map(v => (v || "").replace(/[\t\n\r]+/g, " "))
+          .join("\t")
+      ).join("\n");
       copyToClipboard(tsv, "TSV");
     }
 
@@ -395,20 +385,20 @@ html_content = """<!DOCTYPE html>
         tbody.innerHTML = '<tr><td colspan="10" style="color:var(--muted); text-align:center;">Belum ada prospek tersimpan.</td></tr>';
         return;
       }
-      tbody.innerHTML = list.map((l, i) =>
-        '<tr>' +
-          '<td>' + l.date + '</td>' +
-          '<td><b>' + l.name + '</b></td>' +
-          '<td>' + l.wa + '</td>' +
-          '<td>' + l.channel + '</td>' +
-          '<td>' + l.source + '</td>' +
-          '<td>' + l.kitchen + '</td>' +
-          '<td><span class="badge">' + l.status + '</span></td>' +
-          '<td>' + (l.fu || "-") + '</td>' +
-          '<td>' + (l.note || "-") + '</td>' +
-          '<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteLead(' + i + ')">Hapus</button></td>' +
-        '</tr>'
-      ).join("");
+      tbody.innerHTML = list.map((l, i) => `
+        <tr>
+          <td>${l.date}</td>
+          <td><b>${l.name}</b></td>
+          <td>${l.wa}</td>
+          <td>${l.channel}</td>
+          <td>${l.source}</td>
+          <td>${l.kitchen}</td>
+          <td><span class="badge">${l.status}</span></td>
+          <td>${l.fu || "-"}</td>
+          <td>${l.note || "-"}</td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteLead(${i})">Hapus</button></td>
+        </tr>
+      `).join("");
     }
 
     const POSTS = [
@@ -416,85 +406,85 @@ html_content = """<!DOCTYPE html>
         week: 1, day: "Selasa", type: "Reels (Pain Point)", code: "W1-R1",
         title: "Jadwal prep tercecer di WA bikin salah takaran",
         hook: "Masih kirim jadwal persiapan dapur lewat chat panjang di grup WA?",
-        visual: "[REELS 9:16 — Durasi 20-30 dtk | Ambil dari Drive 01_AI_Ready_Batch]\\n0-4 dtk: Klip scroll chat WA panjang menumpuk + teks besar 'JADWAL PREP DI WA?'\\n5-14 dtk: Klip dapur/meja prep sibuk, jelaskan risiko salah baca porsi/bumbu.\\n15-24 dtk: Screen record HP buka 1 link Aplikasi Tim Persiapan tanpa password.\\n25-30 dtk: Teks layar 'Komen PERSIAPAN' di safe zone tengah.",
-        caption: "Jadwal prep yang tercecer di grup WA itu rawan bikin salah takaran & miskomunikasi tim.\\nKetik PERSIAPAN di komentar kalau mau lihat alur yang lebih rapi & sat-set! #DapurMBG #KateringMassal #SmartChef"
+        visual: "[REELS 9:16 — Durasi 20-30 dtk | Ambil dari Drive 01_AI_Ready_Batch]\n0-4 dtk: Klip scroll chat WA panjang menumpuk + teks besar 'JADWAL PREP DI WA?'\n5-14 dtk: Klip dapur/meja prep sibuk, jelaskan risiko salah baca porsi/bumbu.\n15-24 dtk: Screen record HP buka 1 link Aplikasi Tim Persiapan tanpa password.\n25-30 dtk: Teks layar 'Komen PERSIAPAN' di safe zone tengah.",
+        caption: "Jadwal prep yang tercecer di grup WA itu rawan bikin salah takaran & miskomunikasi tim.\nKetik PERSIAPAN di komentar kalau mau lihat alur yang lebih rapi & sat-set! #DapurMBG #KateringMassal #SmartChef"
       },
       {
         week: 1, day: "Jumat", type: "Carousel (Panduan)", code: "W1-C1",
         title: "4 langkah merapikan tim persiapan tanpa ribet password",
         hook: "Slide 1: 4 Langkah Bikin Tim Prep Jalan Rapi Tanpa Ribet Password",
-        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1 (Cover): Judul besar + foto dapur rapi dari Drive.\\nSlide 2 (Kunci Re-reach): 'Kenapa crew malas pakai aplikasi rumit?' (tunjukkan poin lupa password).\\nSlide 3: Screenshot menu Admin (pakai PIN).\\nSlide 4: Screenshot layar Crew (buka link & centang tugas).\\nSlide 5 (CTA): 'Cek alurnya di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN'.",
-        caption: "Simpan carousel ini buat bahan evaluasi tim dapur Anda.\\nAlur 4 langkahnya bisa langsung dicek di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN di komentar!"
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\nSlide 1 (Cover): Judul besar + foto dapur rapi dari Drive.\nSlide 2 (Kunci Re-reach): 'Kenapa crew malas pakai aplikasi rumit?' (tunjukkan poin lupa password).\nSlide 3: Screenshot menu Admin (pakai PIN).\nSlide 4: Screenshot layar Crew (buka link & centang tugas).\nSlide 5 (CTA): 'Cek alurnya di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN'.",
+        caption: "Simpan carousel ini buat bahan evaluasi tim dapur Anda.\nAlur 4 langkahnya bisa langsung dicek di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN di komentar!"
       },
       {
         week: 1, day: "Sabtu/Minggu", type: "Reels (Demo Layar)", code: "W1-R2",
         title: "Demo layar: 1 menit buat jadwal crew",
         hook: "Cara atur jadwal 8 orang crew persiapan cuma dalam 1 menit.",
-        visual: "[REELS 9:16 — Durasi 25-35 dtk | Screen Record HP/iPad]\\n0-3 dtk: Teks hook '1 MENIT ATUR 8 CREW' di atas rekaman layar.\\n4-18 dtk: Rekam layar pilih menu, input porsi, tentukan nama crew.\\n19-28 dtk: Klik bagikan link ke WA crew.\\n29-35 dtk: Teks penutup 'Komen MAU / Cek Link Bio'.",
-        caption: "Tidak perlu kirim pesan panjang berulang tiap malam.\\nMau coba alurnya? Komen MAU atau klik link di bio (promo akhir tahun Rp99rb/thn s.d. 31 Des 2026)."
+        visual: "[REELS 9:16 — Durasi 25-35 dtk | Screen Record HP/iPad]\n0-3 dtk: Teks hook '1 MENIT ATUR 8 CREW' di atas rekaman layar.\n4-18 dtk: Rekam layar pilih menu, input porsi, tentukan nama crew.\n19-28 dtk: Klik bagikan link ke WA crew.\n29-35 dtk: Teks penutup 'Komen MAU / Cek Link Bio'.",
+        caption: "Tidak perlu kirim pesan panjang berulang tiap malam.\nMau coba alurnya? Komen MAU atau klik link di bio (promo akhir tahun Rp99rb/thn s.d. 31 Des 2026)."
       },
       {
         week: 2, day: "Selasa", type: "Reels (Pain Point)", code: "W2-R1",
         title: "Semua bergantung pada 1 orang di dapur",
         hook: "Kalau 1 orang kunci izin hari ini, dapur Anda tetap jalan atau langsung chaos?",
-        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-4 dtk: Klip tim dapur bingung lihat papan tulis/catatan.\\n5-15 dtk: Bahas risiko ketergantungan pada ingatan 1 kepala dapur.\\n16-25 dtk: Screen record daftar tugas tertulis di Aplikasi Tim Persiapan.\\n26-30 dtk: Teks 'Komen PERSIAPAN'.",
-        caption: "Dapur yang sehat itu bukan yang paling jago improvisasi, tapi yang sistemnya bisa diikuti siapa saja.\\nKetik PERSIAPAN di komentar untuk info lengkap."
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\n0-4 dtk: Klip tim dapur bingung lihat papan tulis/catatan.\n5-15 dtk: Bahas risiko ketergantungan pada ingatan 1 kepala dapur.\n16-25 dtk: Screen record daftar tugas tertulis di Aplikasi Tim Persiapan.\n26-30 dtk: Teks 'Komen PERSIAPAN'.",
+        caption: "Dapur yang sehat itu bukan yang paling jago improvisasi, tapi yang sistemnya bisa diikuti siapa saja.\nKetik PERSIAPAN di komentar untuk info lengkap."
       },
       {
         week: 2, day: "Jumat", type: "Carousel (Panduan)", code: "W2-C1",
         title: "Perbedaan peran Prep vs. Cook biar sat-set",
         hook: "Slide 1: Jangan Campur Tugas Prep & Cook Kalau Mau Dapur Tepat Waktu",
-        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover tegas + foto area prep & masak.\\nSlide 2: Titik bentrok paling sering terjadi di jam sibuk.\\nSlide 3: Checklist area Prep (potong, timbang, cuci).\\nSlide 4: Checklist area Cook (olah, bumbui, plating).\\nSlide 5: CTA 'Ketik SMARTCHEF untuk contoh formatnya'.",
-        caption: "Pemisahan tugas yang jelas memangkas waktu tunggu di jam sibuk.\\nKetik SMARTCHEF kalau butuh contoh pembagian tugasnya!"
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\nSlide 1: Cover tegas + foto area prep & masak.\nSlide 2: Titik bentrok paling sering terjadi di jam sibuk.\nSlide 3: Checklist area Prep (potong, timbang, cuci).\nSlide 4: Checklist area Cook (olah, bumbui, plating).\nSlide 5: CTA 'Ketik SMARTCHEF untuk contoh formatnya'.",
+        caption: "Pemisahan tugas yang jelas memangkas waktu tunggu di jam sibuk.\nKetik SMARTCHEF kalau butuh contoh pembagian tugasnya!"
       },
       {
         week: 2, day: "Sabtu/Minggu", type: "Reels (Demo/Bukti)", code: "W2-R2",
         title: "Before-After koordinasi tim persiapan",
         hook: "Bedanya pagi di dapur sebelum dan sesudah pakai jadwal digital.",
-        visual: "[REELS 9:16 — Durasi 20-30 dtk | Transisi Before-After]\\n0-5 dtk (Before): Klip kertas coret-coret / chat WA menumpuk.\\n6-18 dtk (After): Klip layar HP checklist rapi yang tinggal dicentang.\\n19-25 dtk: Teks 'Lebih tenang di pagi hari'.",
-        caption: "Lebih tenang di pagi hari karena semua crew sudah tahu tugasnya masing-masing.\\nCek detail di lp-persiapan.smartchef.my.id!"
+        visual: "[REELS 9:16 — Durasi 20-30 dtk | Transisi Before-After]\n0-5 dtk (Before): Klip kertas coret-coret / chat WA menumpuk.\n6-18 dtk (After): Klip layar HP checklist rapi yang tinggal dicentang.\n19-25 dtk: Teks 'Lebih tenang di pagi hari'.",
+        caption: "Lebih tenang di pagi hari karena semua crew sudah tahu tugasnya masing-masing.\nCek detail di lp-persiapan.smartchef.my.id!"
       },
       {
         week: 3, day: "Selasa", type: "Reels (Pain Point)", code: "W3-R1",
         title: "Kenapa HPP sering bocor dari meja persiapan",
         hook: "Belanja sudah hemat, tapi kenapa HPP tetap jebol?",
-        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-4 dtk: Klip timbangan / potongan sayur di meja prep.\\n5-16 dtk: Bahas susut/waste dan potongan tak standar.\\n17-26 dtk: Klip standar takaran/jadwal prep yang rapi.\\n27-30 dtk: Teks 'Komen AUDIT MENU / PERSIAPAN'.",
-        caption: "Kebocoran kecil di meja persiapan kalau dikali ratusan/ribuan porsi itu lumayan besar.\\nKomen AUDIT MENU atau PERSIAPAN untuk mulai merapikan."
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\n0-4 dtk: Klip timbangan / potongan sayur di meja prep.\n5-16 dtk: Bahas susut/waste dan potongan tak standar.\n17-26 dtk: Klip standar takaran/jadwal prep yang rapi.\n27-30 dtk: Teks 'Komen AUDIT MENU / PERSIAPAN'.",
+        caption: "Kebocoran kecil di meja persiapan kalau dikali ratusan/ribuan porsi itu lumayan besar.\nKomen AUDIT MENU atau PERSIAPAN untuk mulai merapikan."
       },
       {
         week: 3, day: "Jumat", type: "Carousel (Panduan)", code: "W3-C1",
         title: "Checklist harian receiving & prep",
         hook: "Slide 1: Checklist Harian Receiving & Prep untuk Katering/MBG",
-        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover + foto bahan masuk/receiving.\\nSlide 2: Cek kualitas & timbang ulang.\\nSlide 3: Pemisahan bahan & labeling.\\nSlide 4: Serah terima ke tim masak.\\nSlide 5: CTA simpan postingan.",
-        caption: "Checklist sederhana ini membantu mencegah bahan kurang atau terbuang percuma.\\nSimpan buat panduan tim besok pagi!"
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\nSlide 1: Cover + foto bahan masuk/receiving.\nSlide 2: Cek kualitas & timbang ulang.\nSlide 3: Pemisahan bahan & labeling.\nSlide 4: Serah terima ke tim masak.\nSlide 5: CTA simpan postingan.",
+        caption: "Checklist sederhana ini membantu mencegah bahan kurang atau terbuang percuma.\nSimpan buat panduan tim besok pagi!"
       },
       {
         week: 3, day: "Sabtu/Minggu", type: "Reels (Demo Layar)", code: "W3-R2",
         title: "Crew buka link & centang tugas selesai",
         hook: "Tanpa install ribet, tanpa password: gini tampilan layar crew.",
-        visual: "[REELS 9:16 — Durasi 20-25 dtk | Screen Record]\\n0-4 dtk: Buka link dari WA.\\n5-18 dtk: Klik nama crew lalu centang 3 tugas selesai.\\n19-25 dtk: Teks promo akhir tahun Rp99rb/thn + 'Komen PERSIAPAN'.",
-        caption: "Mudah dipakai oleh semua anggota tim, bahkan yang kurang terbiasa dengan aplikasi rumit.\\nKomen PERSIAPAN untuk info promo Rp99rb/thn!"
+        visual: "[REELS 9:16 — Durasi 20-25 dtk | Screen Record]\n0-4 dtk: Buka link dari WA.\n5-18 dtk: Klik nama crew lalu centang 3 tugas selesai.\n19-25 dtk: Teks promo akhir tahun Rp99rb/thn + 'Komen PERSIAPAN'.",
+        caption: "Mudah dipakai oleh semua anggota tim, bahkan yang kurang terbiasa dengan aplikasi rumit.\nKomen PERSIAPAN untuk info promo Rp99rb/thn!"
       },
       {
         week: 4, day: "Selasa", type: "Reels (Pain Point)", code: "W4-R1",
         title: "Evaluasi akhir pekan tanpa lembur rekap",
         hook: "Masih lembur tiap Jumat cuma buat rekap kerjaan tim seminggu?",
-        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-5 dtk: Klip cek HP/laptop di meja kerja sore.\\n6-16 dtk: Bandingkan rekap manual dari chat WA vs. data tercatat rapi.\\n17-25 dtk: Screen record ringkasan selesai di aplikasi.",
-        caption: "Akhir pekan waktunya istirahat, bukan rekap ulang chat seminggu.\\nKetik MAU untuk lihat cara kerja Aplikasi Tim Persiapan."
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\n0-5 dtk: Klip cek HP/laptop di meja kerja sore.\n6-16 dtk: Bandingkan rekap manual dari chat WA vs. data tercatat rapi.\n17-25 dtk: Screen record ringkasan selesai di aplikasi.",
+        caption: "Akhir pekan waktunya istirahat, bukan rekap ulang chat seminggu.\nKetik MAU untuk lihat cara kerja Aplikasi Tim Persiapan."
       },
       {
         week: 4, day: "Jumat", type: "Carousel (Panduan)", code: "W4-C1",
         title: "Rangkuman 1 bulan: hemat waktu & waste tim",
         hook: "Slide 1: 3 Angka yang Wajib Dicek Tiap Akhir Bulan di Dapur",
-        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover rapi + background dapur.\\nSlide 2: Ketepatan waktu prep selesai.\\nSlide 3: Susut/waste bahan mingguan.\\nSlide 4: Beban kerja crew.\\nSlide 5: CTA simpan & bagikan.",
-        caption: "Evaluasi singkat tiap akhir bulan jauh lebih ringan daripada kaget di akhir tahun.\\nSimpan postingan ini!"
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\nSlide 1: Cover rapi + background dapur.\nSlide 2: Ketepatan waktu prep selesai.\nSlide 3: Susut/waste bahan mingguan.\nSlide 4: Beban kerja crew.\nSlide 5: CTA simpan & bagikan.",
+        caption: "Evaluasi singkat tiap akhir bulan jauh lebih ringan daripada kaget di akhir tahun.\nSimpan postingan ini!"
       },
       {
         week: 4, day: "Sabtu/Minggu", type: "Reels (Remake/Promo)", code: "W4-R2",
         title: "Remake konten terbaik + dorongan CTA",
         hook: "Paling banyak ditanyakan bulan ini: cara rapikan tim prep mulai dari mana?",
-        visual: "[REELS 9:16 — Durasi 25-35 dtk | Remake Klip Terbaik]\\nGabungkan 3 klip terkuat dari Minggu 1-3 di Edits, ganti hook & teks pembuka, tutup dengan layar LP & info promo.",
-        caption: "Promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun) berlaku s.d. 31 Desember 2026 pukul 23.59 WIB.\\nCek sekarang di lp-persiapan.smartchef.my.id!"
+        visual: "[REELS 9:16 — Durasi 25-35 dtk | Remake Klip Terbaik]\nGabungkan 3 klip terkuat dari Minggu 1-3 di Edits, ganti hook & teks pembuka, tutup dengan layar LP & info promo.",
+        caption: "Promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun) berlaku s.d. 31 Desember 2026 pukul 23.59 WIB.\nCek sekarang di lp-persiapan.smartchef.my.id!"
       }
     ];
 
@@ -503,38 +493,38 @@ html_content = """<!DOCTYPE html>
       const list = wf === "all" ? POSTS : POSTS.filter(p => String(p.week) === wf);
       document.getElementById("posts-container").innerHTML = list.map(p => {
         const idx = POSTS.indexOf(p);
-        return (
-          '<div class="post-card">' +
-            '<div class="post-head">' +
-              '<div>' +
-                '<span class="badge">Minggu ' + p.week + ' • ' + p.day + '</span> ' +
-                '<span class="badge" style="background:#fff0e6; color:var(--accent);">' + p.type + '</span> ' +
-                '<b style="margin-left:6px; font-size:0.92rem;">' + p.title + '</b>' +
-              '</div>' +
-            '</div>' +
-            '<div class="section-box">' +
-              '<div class="section-head">' +
-                '<b>1. Hook</b>' +
-                '<button type="button" class="btn btn-sm btn-outline" onclick="copyPart(' + idx + ', \'hook\')">Copy Hook</button>' +
-              '</div>' +
-              '<div class="section-body">' + p.hook + '</div>' +
-            '</div>' +
-            '<div class="section-box">' +
-              '<div class="section-head">' +
-                '<b>2. Arahan Visual (Drive & Edits)</b>' +
-                '<button type="button" class="btn btn-sm btn-accent" onclick="copyPart(' + idx + ', \'visual\')">Copy Arahan Visual</button>' +
-              '</div>' +
-              '<div class="section-body">' + p.visual + '</div>' +
-            '</div>' +
-            '<div class="section-box">' +
-              '<div class="section-head">' +
-                '<b>3. Caption & CTA</b>' +
-                '<button type="button" class="btn btn-sm btn-success" onclick="copyPart(' + idx + ', \'caption\')">Copy Caption</button>' +
-              '</div>' +
-              '<div class="section-body">' + p.caption + '</div>' +
-            '</div>' +
-          '</div>'
-        );
+        return `
+          <div class="post-card">
+            <div class="post-head">
+              <div>
+                <span class="badge">Minggu ${p.week} • ${p.day}</span>
+                <span class="badge" style="background:#fff0e6; color:var(--accent);">${p.type}</span>
+                <b style="margin-left:6px; font-size:0.92rem;">${p.title}</b>
+              </div>
+            </div>
+            <div class="section-box">
+              <div class="section-head">
+                <b>1. Hook</b>
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyPart(${idx}, 'hook')">Copy Hook</button>
+              </div>
+              <div class="section-body">${p.hook}</div>
+            </div>
+            <div class="section-box">
+              <div class="section-head">
+                <b>2. Arahan Visual (Drive & Edits)</b>
+                <button type="button" class="btn btn-sm btn-accent" onclick="copyPart(${idx}, 'visual')">Copy Arahan Visual</button>
+              </div>
+              <div class="section-body">${p.visual}</div>
+            </div>
+            <div class="section-box">
+              <div class="section-head">
+                <b>3. Caption & CTA</b>
+                <button type="button" class="btn btn-sm btn-success" onclick="copyPart(${idx}, 'caption')">Copy Caption</button>
+              </div>
+              <div class="section-body">${p.caption}</div>
+            </div>
+          </div>
+        `;
       }).join("");
     }
 
@@ -550,10 +540,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("smartchef_crm_ig-v3.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Generated smartchef_crm_ig-v3.html successfully.")
-
