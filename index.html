@@ -1,0 +1,559 @@
+html_content = """<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartChef Mini App — CRM & IG Post Generator v3</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --primary: #0f4c5c;
+      --primary-hover: #0a3642;
+      --accent: #e36414;
+      --accent-hover: #c9540f;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --success: #1b7a43;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px 18px; border-radius: 12px;
+      margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header p { font-size: 0.82rem; opacity: 0.88; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 11px 14px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-weight: 600; font-size: 0.92rem; border-radius: 10px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.88rem; color: var(--text); background: #fff;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline.selected { background: var(--primary); color: #fff; }
+    .btn-danger { background: #b42318; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tpl-preview-area {
+      width: 100%; min-height: 120px; margin-top: 10px; padding: 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.88rem; color: var(--text); line-height: 1.5;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 680px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem;
+      font-weight: 600; background: #e6f0f2; color: var(--primary);
+    }
+    .post-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+      background: #fafcfd;
+    }
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .section-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-top: 8px;
+    }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .section-head b { font-size: 0.84rem; color: var(--primary); }
+    .section-body { font-size: 0.83rem; white-space: pre-wrap; color: var(--text); }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #1f2933; color: #fff; padding: 9px 16px; border-radius: 8px;
+      font-size: 0.84rem; display: none; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SmartChef Mini App — CRM & IG Post Generator v3</h1>
+        <p>Aplikasi ringan untuk operasional harian Aplikasi Tim Persiapan (lp-persiapan.smartchef.my.id)</p>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('crm', this)">1. CRM & Follow-Up</button>
+      <button type="button" class="tab-btn" onclick="switchTab('ig', this)">2. IG Post Generator (4 Minggu)</button>
+    </div>
+
+    <!-- PANEL 1: CRM -->
+    <div id="panel-crm" class="panel active">
+      <div class="card">
+        <h2>Input Prospek & Generator Balasan Cepat</h2>
+        <div class="grid">
+          <div>
+            <label>Tanggal Masuk</label>
+            <input type="date" id="c-date" />
+          </div>
+          <div>
+            <label>Nama / Handle IG</label>
+            <input type="text" id="c-name" placeholder="Contoh: Kak Budi / @dapur_budi" oninput="refreshActiveTpl()" />
+          </div>
+          <div>
+            <label>No. WA (jika ada)</label>
+            <input type="text" id="c-wa" placeholder="Contoh: 0812xxxx" />
+          </div>
+          <div>
+            <label>Kanal</label>
+            <select id="c-channel">
+              <option value="IG">Instagram (Komen/DM)</option>
+              <option value="WA">WhatsApp Business</option>
+            </select>
+          </div>
+          <div>
+            <label>Kode Konten / Kata Kunci</label>
+            <input type="text" id="c-source" placeholder="PERSIAPAN / MAU / W1-R1" />
+          </div>
+          <div>
+            <label>Jenis Dapur & Jumlah Crew</label>
+            <input type="text" id="c-kitchen" placeholder="MBG/SPPG, 8 crew" />
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="c-status">
+              <option value="DM-LinkSent">DM-LinkSent</option>
+              <option value="WA-Qualified">WA-Qualified</option>
+              <option value="FU-1">FU-1</option>
+              <option value="FU-2">FU-2</option>
+              <option value="Closing">Closing</option>
+              <option value="Cold">Cold (DB Masa Depan)</option>
+            </select>
+          </div>
+          <div>
+            <label>Jadwal FU Berikutnya</label>
+            <input type="date" id="c-fu" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Catatan Kebutuhan</label>
+          <textarea id="c-note" placeholder="Contoh: jadwal prep masih di WA, tertarik promo 99rb"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="saveLead()">Simpan ke Database</button>
+          <button type="button" class="btn btn-outline" onclick="clearForm()">Bersihkan Form</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Template Jawaban Siap Copy-Paste (Bisa Diedit Sebelum Disalin)</h2>
+        <div class="btn-row" style="margin-top:0;" id="tpl-buttons">
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="komen" onclick="showTpl('komen', this)">Balas Komen IG</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="dm_wa" onclick="showTpl('dm_wa', this)">DM: Link + Minta WA</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="wa_open" onclick="showTpl('wa_open', this)">WA Pembuka</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="fu1" onclick="showTpl('fu1', this)">FU H+1</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="fu3" onclick="showTpl('fu3', this)">FU H+3 (Promo 99rb)</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tpl="fu7" onclick="showTpl('fu7', this)">FU H+7 (Database)</button>
+        </div>
+        <textarea id="tpl-preview" class="tpl-preview-area" placeholder="Klik salah satu tombol template di atas untuk menampilkan teks jawaban di sini..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent btn-sm" onclick="copyTemplate()">Copy Jawaban Ini</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">Database Prospek Lokal (Siap Tempel ke PROJECT_71)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-accent" onclick="copyAllTSV()">Copy Semua (TSV Tanpa Header)</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearAllLeads()">Hapus Semua</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl</th>
+                <th>Nama/IG</th>
+                <th>WA</th>
+                <th>Kanal</th>
+                <th>Sumber</th>
+                <th>Dapur/Crew</th>
+                <th>Status</th>
+                <th>Jadwal FU</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="lead-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: IG POST GENERATOR -->
+    <div id="panel-ig" class="panel">
+      <div class="card">
+        <h2>Bank Konten 4 Minggu (2 Reels + 1 Carousel / Minggu)</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+          Setiap postingan dipisah menjadi 3 bagian (<b>Hook</b>, <b>Arahan Visual untuk Drive & Edits</b>, dan <b>Caption</b>) dengan tombol copy masing-masing. Rasio Carousel: <b>3:4 (1080×1440 px)</b>.
+        </p>
+        <div style="max-width:260px;">
+          <label>Filter Minggu</label>
+          <select id="week-filter" onchange="renderPosts()">
+            <option value="all">Semua Minggu (4 Minggu)</option>
+            <option value="1">Minggu 1</option>
+            <option value="2">Minggu 2</option>
+            <option value="3">Minggu 3</option>
+            <option value="4">Minggu 4</option>
+          </select>
+        </div>
+      </div>
+      <div id="posts-container"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Tersalin!</div>
+
+  <script>
+    const LP_URL = "https://lp-persiapan.smartchef.my.id/";
+    const STORAGE_KEY = "smartchef_crm_leads_v1";
+    let activeTplKey = null;
+
+    function todayStr() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    document.getElementById("c-date").value = todayStr();
+
+    function switchTab(tab, el) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("panel-" + tab).classList.add("active");
+      if (tab === "ig") {
+        renderPosts();
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2000);
+    }
+
+    function getTemplates() {
+      const rawName = document.getElementById("c-name").value.trim();
+      const name = rawName ? rawName.split("/")[0].trim() : "Kak";
+      return {
+        komen: "Siap Kak! Detail & contoh tampilannya sudah saya kirim ke DM ya 🙏 Atau bisa langsung cek di link bio.",
+        dm_wa: "Siap " + name + ", detail & alur 4 langkahnya ada di " + LP_URL + " (promo akhir tahun Rp99.000/tahun s.d. 31 Desember 2026).\\n\\nBiar saya kirimkan contoh tampilannya & enak buat FU kalau sempat cek, boleh share nomor WA aktifnya?",
+        wa_open: "Halo " + name + ", ini Chef Warman dari jalur Aplikasi Tim Persiapan 🙏 Tadi di IG sempat lihat ya?\\n\\nBiar pas, dapur Kakak jenis apa (SPPG/MBG, katering, atau restoran) dan berapa orang crew-nya?",
+        fu1: "Halo " + name + ", izin menyapa lagi ya. Kemarin sempat cek info di " + LP_URL + "?\\n\\nKalau boleh tahu, kendala harian yang paling sering terasa di tim persiapan sekarang lebih ke pembagian tugas crew, jadwal prep, atau rekapnya?",
+        fu3: "Halo " + name + ", sekadar mengingatkan ya — promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun dari normal Rp375.000/tahun) berlaku sampai 31 Desember 2026 pukul 23.59 WIB.\\n\\nKalau mau langsung dipakai buat merapikan jadwal awal tahun depan, kabari saya ya, nanti langsung saya bantu kirim aksesnya.",
+        fu7: "Halo " + name + ", semoga operasional dapur minggu ini lancar ya. Kalau nanti sudah mulai butuh merapikan jadwal tim persiapan atau mau diskusi kontrol HPP/sistem dapur, nomor saya tetap aktif di sini. Sukses terus!"
+      };
+    }
+
+    function showTpl(key, btnEl) {
+      activeTplKey = key;
+      document.querySelectorAll("#tpl-buttons button").forEach(b => b.classList.remove("selected"));
+      if (btnEl) btnEl.classList.add("selected");
+      const tpls = getTemplates();
+      document.getElementById("tpl-preview").value = tpls[key] || "";
+    }
+
+    function refreshActiveTpl() {
+      if (activeTplKey) {
+        const tpls = getTemplates();
+        document.getElementById("tpl-preview").value = tpls[activeTplKey] || "";
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Tersalin!");
+      } catch (e) {
+        showToast("Gagal menyalin otomatis, silakan salin manual.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyToClipboard(text, label) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(label ? label + " tersalin!" : "Tersalin!"))
+          .catch(() => copyTextFallback(text));
+      } else {
+        copyTextFallback(text);
+      }
+    }
+
+    function copyTemplate() {
+      const val = document.getElementById("tpl-preview").value.trim();
+      if (!val) { showToast("Pilih template dulu"); return; }
+      copyToClipboard(val, "Jawaban");
+    }
+
+    function getLeads() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function saveLeads(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderLeads();
+    }
+
+    function saveLead() {
+      const lead = {
+        date: document.getElementById("c-date").value || todayStr(),
+        name: document.getElementById("c-name").value.trim(),
+        wa: document.getElementById("c-wa").value.trim(),
+        channel: document.getElementById("c-channel").value,
+        source: document.getElementById("c-source").value.trim(),
+        kitchen: document.getElementById("c-kitchen").value.trim(),
+        status: document.getElementById("c-status").value,
+        fu: document.getElementById("c-fu").value,
+        note: document.getElementById("c-note").value.trim()
+      };
+      if (!lead.name) { showToast("Isi Nama / Handle IG dulu"); return; }
+      const list = getLeads();
+      list.unshift(lead);
+      saveLeads(list);
+      clearForm();
+      showToast("Prospek tersimpan!");
+    }
+
+    function clearForm() {
+      ["c-name","c-wa","c-source","c-kitchen","c-fu","c-note"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("c-date").value = todayStr();
+    }
+
+    function deleteLead(idx) {
+      const list = getLeads();
+      list.splice(idx, 1);
+      saveLeads(list);
+      showToast("Data dihapus");
+    }
+
+    function clearAllLeads() {
+      if (confirm("Hapus semua data prospek lokal?")) {
+        saveLeads([]);
+        showToast("Semua data dihapus");
+      }
+    }
+
+    function copyAllTSV() {
+      const list = getLeads();
+      if (!list.length) { showToast("Belum ada data prospek"); return; }
+      const tsv = list.map(l =>
+        [l.date, l.name, l.wa, l.channel, l.source, l.kitchen, l.status, l.fu, l.note]
+          .map(v => (v || "").replace(/[\\t\\n\\r]+/g, " "))
+          .join("\\t")
+      ).join("\\n");
+      copyToClipboard(tsv, "TSV");
+    }
+
+    function renderLeads() {
+      const tbody = document.getElementById("lead-tbody");
+      const list = getLeads();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="color:var(--muted); text-align:center;">Belum ada prospek tersimpan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((l, i) =>
+        '<tr>' +
+          '<td>' + l.date + '</td>' +
+          '<td><b>' + l.name + '</b></td>' +
+          '<td>' + l.wa + '</td>' +
+          '<td>' + l.channel + '</td>' +
+          '<td>' + l.source + '</td>' +
+          '<td>' + l.kitchen + '</td>' +
+          '<td><span class="badge">' + l.status + '</span></td>' +
+          '<td>' + (l.fu || "-") + '</td>' +
+          '<td>' + (l.note || "-") + '</td>' +
+          '<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteLead(' + i + ')">Hapus</button></td>' +
+        '</tr>'
+      ).join("");
+    }
+
+    const POSTS = [
+      {
+        week: 1, day: "Selasa", type: "Reels (Pain Point)", code: "W1-R1",
+        title: "Jadwal prep tercecer di WA bikin salah takaran",
+        hook: "Masih kirim jadwal persiapan dapur lewat chat panjang di grup WA?",
+        visual: "[REELS 9:16 — Durasi 20-30 dtk | Ambil dari Drive 01_AI_Ready_Batch]\\n0-4 dtk: Klip scroll chat WA panjang menumpuk + teks besar 'JADWAL PREP DI WA?'\\n5-14 dtk: Klip dapur/meja prep sibuk, jelaskan risiko salah baca porsi/bumbu.\\n15-24 dtk: Screen record HP buka 1 link Aplikasi Tim Persiapan tanpa password.\\n25-30 dtk: Teks layar 'Komen PERSIAPAN' di safe zone tengah.",
+        caption: "Jadwal prep yang tercecer di grup WA itu rawan bikin salah takaran & miskomunikasi tim.\\nKetik PERSIAPAN di komentar kalau mau lihat alur yang lebih rapi & sat-set! #DapurMBG #KateringMassal #SmartChef"
+      },
+      {
+        week: 1, day: "Jumat", type: "Carousel (Panduan)", code: "W1-C1",
+        title: "4 langkah merapikan tim persiapan tanpa ribet password",
+        hook: "Slide 1: 4 Langkah Bikin Tim Prep Jalan Rapi Tanpa Ribet Password",
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1 (Cover): Judul besar + foto dapur rapi dari Drive.\\nSlide 2 (Kunci Re-reach): 'Kenapa crew malas pakai aplikasi rumit?' (tunjukkan poin lupa password).\\nSlide 3: Screenshot menu Admin (pakai PIN).\\nSlide 4: Screenshot layar Crew (buka link & centang tugas).\\nSlide 5 (CTA): 'Cek alurnya di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN'.",
+        caption: "Simpan carousel ini buat bahan evaluasi tim dapur Anda.\\nAlur 4 langkahnya bisa langsung dicek di lp-persiapan.smartchef.my.id atau ketik PERSIAPAN di komentar!"
+      },
+      {
+        week: 1, day: "Sabtu/Minggu", type: "Reels (Demo Layar)", code: "W1-R2",
+        title: "Demo layar: 1 menit buat jadwal crew",
+        hook: "Cara atur jadwal 8 orang crew persiapan cuma dalam 1 menit.",
+        visual: "[REELS 9:16 — Durasi 25-35 dtk | Screen Record HP/iPad]\\n0-3 dtk: Teks hook '1 MENIT ATUR 8 CREW' di atas rekaman layar.\\n4-18 dtk: Rekam layar pilih menu, input porsi, tentukan nama crew.\\n19-28 dtk: Klik bagikan link ke WA crew.\\n29-35 dtk: Teks penutup 'Komen MAU / Cek Link Bio'.",
+        caption: "Tidak perlu kirim pesan panjang berulang tiap malam.\\nMau coba alurnya? Komen MAU atau klik link di bio (promo akhir tahun Rp99rb/thn s.d. 31 Des 2026)."
+      },
+      {
+        week: 2, day: "Selasa", type: "Reels (Pain Point)", code: "W2-R1",
+        title: "Semua bergantung pada 1 orang di dapur",
+        hook: "Kalau 1 orang kunci izin hari ini, dapur Anda tetap jalan atau langsung chaos?",
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-4 dtk: Klip tim dapur bingung lihat papan tulis/catatan.\\n5-15 dtk: Bahas risiko ketergantungan pada ingatan 1 kepala dapur.\\n16-25 dtk: Screen record daftar tugas tertulis di Aplikasi Tim Persiapan.\\n26-30 dtk: Teks 'Komen PERSIAPAN'.",
+        caption: "Dapur yang sehat itu bukan yang paling jago improvisasi, tapi yang sistemnya bisa diikuti siapa saja.\\nKetik PERSIAPAN di komentar untuk info lengkap."
+      },
+      {
+        week: 2, day: "Jumat", type: "Carousel (Panduan)", code: "W2-C1",
+        title: "Perbedaan peran Prep vs. Cook biar sat-set",
+        hook: "Slide 1: Jangan Campur Tugas Prep & Cook Kalau Mau Dapur Tepat Waktu",
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover tegas + foto area prep & masak.\\nSlide 2: Titik bentrok paling sering terjadi di jam sibuk.\\nSlide 3: Checklist area Prep (potong, timbang, cuci).\\nSlide 4: Checklist area Cook (olah, bumbui, plating).\\nSlide 5: CTA 'Ketik SMARTCHEF untuk contoh formatnya'.",
+        caption: "Pemisahan tugas yang jelas memangkas waktu tunggu di jam sibuk.\\nKetik SMARTCHEF kalau butuh contoh pembagian tugasnya!"
+      },
+      {
+        week: 2, day: "Sabtu/Minggu", type: "Reels (Demo/Bukti)", code: "W2-R2",
+        title: "Before-After koordinasi tim persiapan",
+        hook: "Bedanya pagi di dapur sebelum dan sesudah pakai jadwal digital.",
+        visual: "[REELS 9:16 — Durasi 20-30 dtk | Transisi Before-After]\\n0-5 dtk (Before): Klip kertas coret-coret / chat WA menumpuk.\\n6-18 dtk (After): Klip layar HP checklist rapi yang tinggal dicentang.\\n19-25 dtk: Teks 'Lebih tenang di pagi hari'.",
+        caption: "Lebih tenang di pagi hari karena semua crew sudah tahu tugasnya masing-masing.\\nCek detail di lp-persiapan.smartchef.my.id!"
+      },
+      {
+        week: 3, day: "Selasa", type: "Reels (Pain Point)", code: "W3-R1",
+        title: "Kenapa HPP sering bocor dari meja persiapan",
+        hook: "Belanja sudah hemat, tapi kenapa HPP tetap jebol?",
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-4 dtk: Klip timbangan / potongan sayur di meja prep.\\n5-16 dtk: Bahas susut/waste dan potongan tak standar.\\n17-26 dtk: Klip standar takaran/jadwal prep yang rapi.\\n27-30 dtk: Teks 'Komen AUDIT MENU / PERSIAPAN'.",
+        caption: "Kebocoran kecil di meja persiapan kalau dikali ratusan/ribuan porsi itu lumayan besar.\\nKomen AUDIT MENU atau PERSIAPAN untuk mulai merapikan."
+      },
+      {
+        week: 3, day: "Jumat", type: "Carousel (Panduan)", code: "W3-C1",
+        title: "Checklist harian receiving & prep",
+        hook: "Slide 1: Checklist Harian Receiving & Prep untuk Katering/MBG",
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover + foto bahan masuk/receiving.\\nSlide 2: Cek kualitas & timbang ulang.\\nSlide 3: Pemisahan bahan & labeling.\\nSlide 4: Serah terima ke tim masak.\\nSlide 5: CTA simpan postingan.",
+        caption: "Checklist sederhana ini membantu mencegah bahan kurang atau terbuang percuma.\\nSimpan buat panduan tim besok pagi!"
+      },
+      {
+        week: 3, day: "Sabtu/Minggu", type: "Reels (Demo Layar)", code: "W3-R2",
+        title: "Crew buka link & centang tugas selesai",
+        hook: "Tanpa install ribet, tanpa password: gini tampilan layar crew.",
+        visual: "[REELS 9:16 — Durasi 20-25 dtk | Screen Record]\\n0-4 dtk: Buka link dari WA.\\n5-18 dtk: Klik nama crew lalu centang 3 tugas selesai.\\n19-25 dtk: Teks promo akhir tahun Rp99rb/thn + 'Komen PERSIAPAN'.",
+        caption: "Mudah dipakai oleh semua anggota tim, bahkan yang kurang terbiasa dengan aplikasi rumit.\\nKomen PERSIAPAN untuk info promo Rp99rb/thn!"
+      },
+      {
+        week: 4, day: "Selasa", type: "Reels (Pain Point)", code: "W4-R1",
+        title: "Evaluasi akhir pekan tanpa lembur rekap",
+        hook: "Masih lembur tiap Jumat cuma buat rekap kerjaan tim seminggu?",
+        visual: "[REELS 9:16 — Durasi 20-30 dtk]\\n0-5 dtk: Klip cek HP/laptop di meja kerja sore.\\n6-16 dtk: Bandingkan rekap manual dari chat WA vs. data tercatat rapi.\\n17-25 dtk: Screen record ringkasan selesai di aplikasi.",
+        caption: "Akhir pekan waktunya istirahat, bukan rekap ulang chat seminggu.\\nKetik MAU untuk lihat cara kerja Aplikasi Tim Persiapan."
+      },
+      {
+        week: 4, day: "Jumat", type: "Carousel (Panduan)", code: "W4-C1",
+        title: "Rangkuman 1 bulan: hemat waktu & waste tim",
+        hook: "Slide 1: 3 Angka yang Wajib Dicek Tiap Akhir Bulan di Dapur",
+        visual: "[CAROUSEL EDITS 3:4 — 1080x1440 px | 5 Slide]\\nSlide 1: Cover rapi + background dapur.\\nSlide 2: Ketepatan waktu prep selesai.\\nSlide 3: Susut/waste bahan mingguan.\\nSlide 4: Beban kerja crew.\\nSlide 5: CTA simpan & bagikan.",
+        caption: "Evaluasi singkat tiap akhir bulan jauh lebih ringan daripada kaget di akhir tahun.\\nSimpan postingan ini!"
+      },
+      {
+        week: 4, day: "Sabtu/Minggu", type: "Reels (Remake/Promo)", code: "W4-R2",
+        title: "Remake konten terbaik + dorongan CTA",
+        hook: "Paling banyak ditanyakan bulan ini: cara rapikan tim prep mulai dari mana?",
+        visual: "[REELS 9:16 — Durasi 25-35 dtk | Remake Klip Terbaik]\\nGabungkan 3 klip terkuat dari Minggu 1-3 di Edits, ganti hook & teks pembuka, tutup dengan layar LP & info promo.",
+        caption: "Promo akhir tahun Aplikasi Tim Persiapan (Rp99.000/tahun) berlaku s.d. 31 Desember 2026 pukul 23.59 WIB.\\nCek sekarang di lp-persiapan.smartchef.my.id!"
+      }
+    ];
+
+    function renderPosts() {
+      const wf = document.getElementById("week-filter").value;
+      const list = wf === "all" ? POSTS : POSTS.filter(p => String(p.week) === wf);
+      document.getElementById("posts-container").innerHTML = list.map(p => {
+        const idx = POSTS.indexOf(p);
+        return (
+          '<div class="post-card">' +
+            '<div class="post-head">' +
+              '<div>' +
+                '<span class="badge">Minggu ' + p.week + ' • ' + p.day + '</span> ' +
+                '<span class="badge" style="background:#fff0e6; color:var(--accent);">' + p.type + '</span> ' +
+                '<b style="margin-left:6px; font-size:0.92rem;">' + p.title + '</b>' +
+              '</div>' +
+            '</div>' +
+            '<div class="section-box">' +
+              '<div class="section-head">' +
+                '<b>1. Hook</b>' +
+                '<button type="button" class="btn btn-sm btn-outline" onclick="copyPart(' + idx + ', \'hook\')">Copy Hook</button>' +
+              '</div>' +
+              '<div class="section-body">' + p.hook + '</div>' +
+            '</div>' +
+            '<div class="section-box">' +
+              '<div class="section-head">' +
+                '<b>2. Arahan Visual (Drive & Edits)</b>' +
+                '<button type="button" class="btn btn-sm btn-accent" onclick="copyPart(' + idx + ', \'visual\')">Copy Arahan Visual</button>' +
+              '</div>' +
+              '<div class="section-body">' + p.visual + '</div>' +
+            '</div>' +
+            '<div class="section-box">' +
+              '<div class="section-head">' +
+                '<b>3. Caption & CTA</b>' +
+                '<button type="button" class="btn btn-sm btn-success" onclick="copyPart(' + idx + ', \'caption\')">Copy Caption</button>' +
+              '</div>' +
+              '<div class="section-body">' + p.caption + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function copyPart(i, part) {
+      const p = POSTS[i];
+      if (!p) return;
+      const labels = { hook: "Hook", visual: "Arahan Visual", caption: "Caption" };
+      copyToClipboard(p[part] || "", labels[part]);
+    }
+
+    renderLeads();
+    renderPosts();
+  </script>
+</body>
+</html>
+"""
+
+with open("smartchef_crm_ig-v3.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Generated smartchef_crm_ig-v3.html successfully.")
+
