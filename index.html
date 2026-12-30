@@ -26,9 +26,9 @@
     }
     header h1 { font-size: 1.15rem; font-weight: 700; }
     header p { font-size: 0.82rem; opacity: 0.88; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
-      flex: 1; padding: 11px 14px; border: 1px solid var(--border); background: var(--card);
+      flex: 1; min-width: 150px; padding: 11px 14px; border: 1px solid var(--border); background: var(--card);
       color: var(--text); font-weight: 600; font-size: 0.92rem; border-radius: 10px; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -94,6 +94,8 @@
       background: #1f2933; color: #fff; padding: 9px 16px; border-radius: 8px;
       font-size: 0.84rem; display: none; z-index: 999;
     }
+    .check-line { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 0.86rem; }
+    .check-line input { width: auto; }
   </style>
 </head>
 <body>
@@ -109,8 +111,10 @@
       <button type="button" class="tab-btn active" onclick="switchTab('crm', this)">1. CRM & Follow-Up</button>
       <button type="button" class="tab-btn" onclick="switchTab('ig', this)">2. IG Post Generator (4 Minggu)</button>
       <button type="button" class="tab-btn" onclick="switchTab('server', this)">3. Semua Lead (CRM Pusat)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('linkgen', this)">4. Buat Link Kampanye</button>
     </div>
 
+    <!-- ================= PANEL 1: CRM LOKAL ================= -->
     <div id="panel-crm" class="panel active">
       <div class="card">
         <h2>Input Prospek & Generator Balasan Cepat</h2>
@@ -215,6 +219,7 @@
       </div>
     </div>
 
+    <!-- ================= PANEL 2: IG POST ================= -->
     <div id="panel-ig" class="panel">
       <div class="card">
         <h2>Bank Konten 4 Minggu (2 Reels + 1 Carousel / Minggu)</h2>
@@ -296,6 +301,156 @@
         </div>
       </div>
     </div>
+
+    <!-- ================= PANEL 4: PEMBUAT LINK KAMPANYE ================= -->
+    <div id="panel-linkgen" class="panel">
+      <div class="card">
+        <h2>Pengaturan Default (dipakai untuk semua kampanye)</h2>
+        <div class="grid">
+          <div>
+            <label>Base URL daftar.html</label>
+            <input id="lg-base" placeholder="https://usepw.github.io/crm/daftar.html" />
+          </div>
+          <div>
+            <label>Default Link Instagram</label>
+            <input id="lg-ig" placeholder="https://www.instagram.com/..." />
+          </div>
+          <div>
+            <label>Default Link YouTube</label>
+            <input id="lg-yt" placeholder="https://youtube.com/@..." />
+          </div>
+          <div>
+            <label>Default Link Facebook</label>
+            <input id="lg-fb" placeholder="https://facebook.com/..." />
+          </div>
+          <div>
+            <label>Default Grup WA</label>
+            <input id="lg-wa" placeholder="https://chat.whatsapp.com/..." />
+          </div>
+          <div>
+            <label>Default Toko</label>
+            <input id="lg-shop" placeholder="https://usepw.github.io/smartchef-toko/buka-toko.html" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" onclick="lgSaveDefaults()">Simpan Default</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="lgResetDefaults()">Reset ke Default Bawaan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Buat Link Kampanye Baru</h2>
+        <div class="grid">
+          <div>
+            <label>Nama Kampanye *</label>
+            <input id="lg-name" placeholder="Free Webinar Batch 2" />
+          </div>
+          <div>
+            <label>Source (s) *</label>
+            <input id="lg-source" list="lg-source-list" placeholder="free-webinar" />
+            <datalist id="lg-source-list">
+              <option value="free-webinar"></option>
+              <option value="lp-persiapan"></option>
+              <option value="buka-toko"></option>
+              <option value="lp-mau"></option>
+              <option value="landing-page"></option>
+            </datalist>
+          </div>
+          <div>
+            <label>Campaign ID (c)</label>
+            <input id="lg-campaign" placeholder="webinar-feb-2027" />
+          </div>
+          <div>
+            <label>Judul Form (t)</label>
+            <input id="lg-title" placeholder="Free Webinar SmartChef" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <label>Deskripsi Form (d)</label>
+            <input id="lg-desc" placeholder="Khusus pemilik dapur & tim persiapan" />
+          </div>
+          <div>
+            <label>Sesi (pisah dengan | , opsional)</label>
+            <input id="lg-sesi" placeholder="Sesi 1|Sesi 2" />
+          </div>
+          <div>
+            <label>Judul Terima Kasih (opsional)</label>
+            <input id="lg-thanks" placeholder="Terima kasih, sampai jumpa di webinar!" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Wajib Follow / Subscribe</label>
+          <label class="check-line">
+            <input type="checkbox" id="lg-gate" checked />
+            Centang = form mewajibkan follow/subscribe salah satu platform
+          </label>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Arah Setelah Submit</label>
+          <div style="display:flex; gap:14px; flex-wrap:wrap;">
+            <label class="check-line"><input type="checkbox" id="lg-target-wa" checked /> Grup WA</label>
+            <label class="check-line"><input type="checkbox" id="lg-target-shop" checked /> Toko</label>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px;">
+          <div>
+            <label>URL Grup WA (override, opsional)</label>
+            <input id="lg-wa-override" placeholder="Kosongkan = pakai default" />
+          </div>
+          <div>
+            <label>URL Toko (override, opsional)</label>
+            <input id="lg-shop-override" placeholder="Kosongkan = pakai default" />
+          </div>
+          <div>
+            <label>Link IG (override, opsional)</label>
+            <input id="lg-ig-override" placeholder="Kosongkan = pakai default" />
+          </div>
+          <div>
+            <label>Link YT (override, opsional)</label>
+            <input id="lg-yt-override" placeholder="Kosongkan = pakai default" />
+          </div>
+          <div>
+            <label>Link FB (override, opsional)</label>
+            <input id="lg-fb-override" placeholder="Kosongkan = pakai default" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent" onclick="lgGenerate()">Generate Link</button>
+          <button type="button" class="btn" onclick="lgSaveCampaign()">Simpan Kampanye</button>
+          <button type="button" class="btn btn-outline" onclick="lgClearForm()">Bersihkan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hasil Link</h2>
+        <textarea id="lg-result" class="tpl-preview-area" readonly placeholder="Klik Generate Link untuk membuat URL..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent btn-sm" onclick="lgCopyResult()">Copy URL</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="lgOpenResult()">Buka Tes di Tab Baru</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Kampanye Tersimpan</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Source</th>
+                <th>Campaign</th>
+                <th>Link</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="lg-list-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast">Tersalin!</div>
@@ -326,6 +481,7 @@
         if (keyEl && !keyEl.value && saved) keyEl.value = saved;
         if (keyEl && keyEl.value.trim()) serverLoadLeads();
       }
+      if (tab === "linkgen") lgInit();
     }
 
     function showToast(msg) {
@@ -415,7 +571,6 @@
       const list = getLeads();
       list.unshift(lead);
       saveLeads(list);
-      // Auto-push ke server hanya jika No. WA diisi
       if (lead.wa) pushLeadToServer(lead);
       clearForm();
       showToast(lead.wa ? "Prospek tersimpan & dikirim ke server" : "Prospek tersimpan (lokal)");
@@ -863,6 +1018,189 @@
       if (keyEl && saved) keyEl.value = saved;
     })();
 
+    /* ================== STEP 4: PEMBUAT LINK KAMPANYE ================== */
+
+    const LG_DEFAULTS = {
+      base: "https://usepw.github.io/crm/daftar.html",
+      ig: "https://www.instagram.com/chef_warman",
+      yt: "https://youtube.com/@chef_warman?si=OOF-kKW1eizzrGZU",
+      fb: "https://www.facebook.com/profile.php?id=100088647772374",
+      wa: "https://chat.whatsapp.com/GzbVShhGSJpBImbSqbfrp9?s=cl&p=a&iam=2",
+      shop: "https://usepw.github.io/smartchef-toko/buka-toko.html"
+    };
+    const LG_DEFAULTS_KEY = "sc_crm_linkgen_v1";
+    const LG_CAMPAIGNS_KEY = "sc_crm_campaigns_v1";
+
+    function lgGetDefaults() {
+      try { return Object.assign({}, LG_DEFAULTS, JSON.parse(localStorage.getItem(LG_DEFAULTS_KEY) || "{}")); }
+      catch (e) { return Object.assign({}, LG_DEFAULTS); }
+    }
+
+    function lgApplyDefaultsToInputs() {
+      const d = lgGetDefaults();
+      const map = { "lg-base": "base", "lg-ig": "ig", "lg-yt": "yt", "lg-fb": "fb", "lg-wa": "wa", "lg-shop": "shop" };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = d[map[id]] || "";
+      });
+    }
+
+    function lgSaveDefaults() {
+      const d = lgGetDefaults();
+      d.base = document.getElementById("lg-base").value.trim() || LG_DEFAULTS.base;
+      d.ig = document.getElementById("lg-ig").value.trim();
+      d.yt = document.getElementById("lg-yt").value.trim();
+      d.fb = document.getElementById("lg-fb").value.trim();
+      d.wa = document.getElementById("lg-wa").value.trim();
+      d.shop = document.getElementById("lg-shop").value.trim();
+      localStorage.setItem(LG_DEFAULTS_KEY, JSON.stringify(d));
+      showToast("Default disimpan");
+    }
+
+    function lgResetDefaults() {
+      localStorage.removeItem(LG_DEFAULTS_KEY);
+      lgApplyDefaultsToInputs();
+      showToast("Default dikembalikan");
+    }
+
+    function lgBuildUrl(cfg) {
+      const d = lgGetDefaults();
+      const base = (cfg.base || d.base).replace(/\/+$/, "");
+      const p = new URLSearchParams();
+      p.set("s", cfg.source || "landing-page");
+      if (cfg.campaign) p.set("c", cfg.campaign);
+      if (cfg.title) p.set("t", cfg.title);
+      if (cfg.desc) p.set("d", cfg.desc);
+      if (cfg.sesi) p.set("sesi", cfg.sesi);
+      if (cfg.thanks) p.set("thanks", cfg.thanks);
+      p.set("gate", cfg.gate ? "1" : "0");
+      if (cfg.gate) {
+        if (cfg.ig) p.set("ig", cfg.ig);
+        if (cfg.yt) p.set("yt", cfg.yt);
+        if (cfg.fb) p.set("fb", cfg.fb);
+      }
+      if (cfg.wa) p.set("wa", cfg.wa);
+      if (cfg.shop) p.set("shop", cfg.shop);
+      return base + "?" + p.toString();
+    }
+
+    function lgReadForm() {
+      const d = lgGetDefaults();
+      const gate = document.getElementById("lg-gate").checked;
+      const useWa = document.getElementById("lg-target-wa").checked;
+      const useShop = document.getElementById("lg-target-shop").checked;
+      const wa = useWa ? (document.getElementById("lg-wa-override").value.trim() || d.wa) : "";
+      const shop = useShop ? (document.getElementById("lg-shop-override").value.trim() || d.shop) : "";
+      const ig = gate ? (document.getElementById("lg-ig-override").value.trim() || d.ig) : "";
+      const yt = gate ? (document.getElementById("lg-yt-override").value.trim() || d.yt) : "";
+      const fb = gate ? (document.getElementById("lg-fb-override").value.trim() || d.fb) : "";
+      return {
+        name: document.getElementById("lg-name").value.trim(),
+        source: document.getElementById("lg-source").value.trim() || "landing-page",
+        campaign: document.getElementById("lg-campaign").value.trim(),
+        title: document.getElementById("lg-title").value.trim(),
+        desc: document.getElementById("lg-desc").value.trim(),
+        sesi: document.getElementById("lg-sesi").value.trim(),
+        thanks: document.getElementById("lg-thanks").value.trim(),
+        gate, wa, shop, ig, yt, fb
+      };
+    }
+
+    function lgGenerate() {
+      const cfg = lgReadForm();
+      if (!cfg.name && !cfg.source) { showToast("Isi Nama Kampanye & Source dulu"); return; }
+      const url = lgBuildUrl(cfg);
+      document.getElementById("lg-result").value = url;
+      showToast("Link dibuat");
+    }
+
+    function lgSaveCampaign() {
+      const cfg = lgReadForm();
+      if (!cfg.name) { showToast("Isi Nama Kampanye dulu"); return; }
+      if (!cfg.source) { showToast("Isi Source dulu"); return; }
+      const url = lgBuildUrl(cfg);
+      document.getElementById("lg-result").value = url;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LG_CAMPAIGNS_KEY) || "[]"); } catch (e) {}
+      list.unshift({
+        id: Date.now(),
+        name: cfg.name,
+        source: cfg.source,
+        campaign: cfg.campaign,
+        url,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(LG_CAMPAIGNS_KEY, JSON.stringify(list));
+      lgRenderCampaigns();
+      showToast("Kampanye disimpan");
+    }
+
+    function lgClearForm() {
+      ["lg-name","lg-source","lg-campaign","lg-title","lg-desc","lg-sesi","lg-thanks",
+       "lg-wa-override","lg-shop-override","lg-ig-override","lg-yt-override","lg-fb-override"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
+      });
+      document.getElementById("lg-result").value = "";
+    }
+
+    function lgCopyResult() {
+      const v = document.getElementById("lg-result").value.trim();
+      if (!v) { showToast("Belum ada link — klik Generate dulu"); return; }
+      copyToClipboard(v, "Link");
+    }
+
+    function lgOpenResult() {
+      const v = document.getElementById("lg-result").value.trim();
+      if (!v) { showToast("Belum ada link"); return; }
+      window.open(v, "_blank");
+    }
+
+    function lgRenderCampaigns() {
+      const tbody = document.getElementById("lg-list-tbody");
+      if (!tbody) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LG_CAMPAIGNS_KEY) || "[]"); } catch (e) {}
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); text-align:center;">Belum ada kampanye tersimpan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((c, i) => `
+        <tr>
+          <td><b>${escapeHtml(c.name)}</b></td>
+          <td>${escapeHtml(c.source)}</td>
+          <td>${escapeHtml(c.campaign || "-")}</td>
+          <td style="max-width:260px; word-break:break-all; font-size:0.75rem;">${escapeHtml(c.url)}</td>
+          <td>
+            <button type="button" class="btn btn-sm btn-outline" onclick="lgCopyByIndex(${i})">Copy</button>
+            <a class="btn btn-sm btn-success" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">Buka</a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="lgDeleteCampaign(${i})">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function lgCopyByIndex(i) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LG_CAMPAIGNS_KEY) || "[]"); } catch (e) {}
+      if (!list[i]) return;
+      copyToClipboard(list[i].url, "Link kampanye");
+    }
+
+    function lgDeleteCampaign(i) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LG_CAMPAIGNS_KEY) || "[]"); } catch (e) {}
+      list.splice(i, 1);
+      localStorage.setItem(LG_CAMPAIGNS_KEY, JSON.stringify(list));
+      lgRenderCampaigns();
+      showToast("Kampanye dihapus");
+    }
+
+    function lgInit() {
+      lgApplyDefaultsToInputs();
+      lgRenderCampaigns();
+    }
+
+    lgInit();
     renderLeads();
     renderPosts();
   </script>
