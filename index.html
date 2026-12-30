@@ -50,6 +50,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.85rem;
       font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+      text-decoration: none;
     }
     .btn:hover { background: var(--primary-hover); }
     .btn-accent { background: var(--accent); }
@@ -107,6 +108,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('crm', this)">1. CRM & Follow-Up</button>
       <button type="button" class="tab-btn" onclick="switchTab('ig', this)">2. IG Post Generator (4 Minggu)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('server', this)">3. Semua Lead (CRM Pusat)</button>
     </div>
 
     <div id="panel-crm" class="panel active">
@@ -232,6 +234,68 @@
       </div>
       <div id="posts-container"></div>
     </div>
+
+    <!-- ================= PANEL 3: CRM PUSAT (SERVER) ================= -->
+    <div id="panel-server" class="panel">
+      <div class="card">
+        <h2>CRM Pusat — Semua Lead dari Server</h2>
+        <div class="grid">
+          <div>
+            <label>Admin Key</label>
+            <input type="password" id="s-admin-key" placeholder="Masukkan Admin Key" onchange="saveAdminKey()" />
+          </div>
+          <div>
+            <label>Sumber (Source)</label>
+            <select id="s-filter-source" onchange="debouncedServerLoad()">
+              <option value="all">Semua Sumber</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="s-filter-status" onchange="debouncedServerLoad()">
+              <option value="all">Semua Status</option>
+              <option value="new">new</option>
+              <option value="contacted">contacted</option>
+              <option value="qualified">qualified</option>
+              <option value="converted">converted</option>
+              <option value="lost">lost</option>
+            </select>
+          </div>
+          <div>
+            <label>Cari (nama / WA / usaha)</label>
+            <input type="text" id="s-search" placeholder="Ketik untuk mencari..." oninput="debouncedServerLoad()" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="serverLoadLeads()">Tarik dari Server</button>
+          <button type="button" class="btn btn-accent" onclick="syncLocalToServer()">Sync Lead Lokal → Server</button>
+          <button type="button" class="btn btn-outline" onclick="exportServerCSV()">Export CSV Server</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Lead Server</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl</th>
+                <th>Nama</th>
+                <th>WA</th>
+                <th>Usaha/Kota</th>
+                <th>Sumber</th>
+                <th>Status</th>
+                <th>Tags/Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="server-lead-tbody">
+              <tr><td colspan="8" style="color:var(--muted); text-align:center;">Belum ada data. Isi Admin Key lalu klik "Tarik dari Server".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast">Tersalin!</div>
@@ -239,7 +303,10 @@
   <script>
     const LP_URL = "https://lp-persiapan.smartchef.my.id/";
     const STORAGE_KEY = "smartchef_crm_leads_v1";
+    const API_BASE = "https://toko.smartchef.my.id";
     let activeTplKey = null;
+    let SERVER_LEADS = [];
+    let serverDebounce = null;
 
     function todayStr() {
       return new Date().toISOString().split("T")[0];
@@ -253,6 +320,12 @@
       el.classList.add("active");
       document.getElementById("panel-" + tab).classList.add("active");
       if (tab === "ig") renderPosts();
+      if (tab === "server") {
+        const keyEl = document.getElementById("s-admin-key");
+        const saved = sessionStorage.getItem("sc_crm_admin_key") || "";
+        if (keyEl && !keyEl.value && saved) keyEl.value = saved;
+        if (keyEl && keyEl.value.trim()) serverLoadLeads();
+      }
     }
 
     function showToast(msg) {
@@ -342,8 +415,10 @@
       const list = getLeads();
       list.unshift(lead);
       saveLeads(list);
+      // Auto-push ke server hanya jika No. WA diisi
+      if (lead.wa) pushLeadToServer(lead);
       clearForm();
-      showToast("Prospek tersimpan!");
+      showToast(lead.wa ? "Prospek tersimpan & dikirim ke server" : "Prospek tersimpan (lokal)");
     }
 
     function clearForm() {
@@ -534,6 +609,259 @@
       const labels = { hook: "Hook", visual: "Arahan Visual", caption: "Caption" };
       copyToClipboard(p[part] || "", labels[part]);
     }
+
+    /* ================== STEP 3: JS SERVER / CRM PUSAT ================== */
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function saveAdminKey() {
+      const el = document.getElementById("s-admin-key");
+      if (!el) return;
+      const v = el.value.trim();
+      if (v) {
+        sessionStorage.setItem("sc_crm_admin_key", v);
+        showToast("Admin Key disimpan (sesi ini)");
+      } else {
+        sessionStorage.removeItem("sc_crm_admin_key");
+      }
+    }
+
+    function mapStatusToServer(st) {
+      const map = {
+        "DM-LinkSent": "contacted",
+        "WA-Qualified": "qualified",
+        "FU-1": "contacted",
+        "FU-2": "contacted",
+        "Closing": "converted",
+        "Cold": "lost"
+      };
+      return map[st] || "new";
+    }
+
+    function pushLeadToServer(lead) {
+      if (!lead || !lead.wa || !String(lead.wa).trim()) return Promise.resolve(null);
+      const payload = {
+        name: lead.name || "",
+        waNumber: lead.wa,
+        source: "lp-persiapan",
+        web: location.hostname,
+        campaign: "tim-persiapan",
+        notes: lead.note || "",
+        tags: lead.channel ? [lead.channel] : [],
+        metadata: {
+          kitchen: lead.kitchen || "",
+          sourceCode: lead.source || "",
+          channel: lead.channel || "",
+          localStatus: lead.status || "",
+          serverStatus: mapStatusToServer(lead.status),
+          date: lead.date || "",
+          fu: lead.fu || ""
+        }
+      };
+      return fetch(API_BASE + "/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json().catch(() => ({})))
+        .then(data => {
+          if (data && data.ok === false) console.warn("[pushLeadToServer] gagal:", data);
+          return data;
+        })
+        .catch(err => { console.warn("[pushLeadToServer] error:", err); return null; });
+    }
+
+    async function syncLocalToServer() {
+      const list = getLeads().filter(l => l && l.wa && String(l.wa).trim());
+      if (!list.length) { showToast("Tidak ada lead lokal dengan No. WA"); return; }
+      showToast("Mengirim " + list.length + " lead...");
+      let ok = 0;
+      for (const l of list) {
+        try {
+          const r = await pushLeadToServer(l);
+          if (r && r.ok !== false) ok++;
+        } catch (e) {}
+      }
+      showToast("Selesai: " + ok + "/" + list.length + " terkirim");
+      serverLoadLeads();
+    }
+
+    function debouncedServerLoad() {
+      clearTimeout(serverDebounce);
+      serverDebounce = setTimeout(serverLoadLeads, 350);
+    }
+
+    function populateSourceFilter(bySource) {
+      const sel = document.getElementById("s-filter-source");
+      if (!sel) return;
+      const current = sel.value;
+      let entries = [];
+      if (bySource) {
+        if (Array.isArray(bySource)) {
+          entries = bySource.map(x => [x.source || x.key || x.name || "", x.count || x.total || 0]);
+        } else {
+          entries = Object.entries(bySource);
+        }
+      }
+      const opts = ['<option value="all">Semua Sumber</option>'];
+      entries.forEach(([k, v]) => {
+        if (!k) return;
+        opts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)} (${escapeHtml(v)})</option>`);
+      });
+      sel.innerHTML = opts.join("");
+      if (current && [...sel.options].some(o => o.value === current)) sel.value = current;
+    }
+
+    async function serverLoadLeads() {
+      const keyEl = document.getElementById("s-admin-key");
+      const key = (keyEl && keyEl.value.trim()) || sessionStorage.getItem("sc_crm_admin_key") || "";
+      if (!key) { showToast("Isi Admin Key dulu"); return; }
+
+      const params = new URLSearchParams();
+      const qEl = document.getElementById("s-search");
+      const srcEl = document.getElementById("s-filter-source");
+      const stEl = document.getElementById("s-filter-status");
+      if (qEl && qEl.value.trim()) params.set("q", qEl.value.trim());
+      if (srcEl && srcEl.value && srcEl.value !== "all") params.set("source", srcEl.value);
+      if (stEl && stEl.value && stEl.value !== "all") params.set("status", stEl.value);
+      params.set("limit", "200");
+
+      const tbody = document.getElementById("server-lead-tbody");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted); text-align:center;">Memuat...</td></tr>';
+
+      try {
+        const res = await fetch(API_BASE + "/api/admin/leads?" + params.toString(), {
+          headers: { "x-admin-key": key }
+        });
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) showToast("Admin Key salah / tidak berwenang");
+          else showToast("Gagal memuat (" + res.status + ")");
+          if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted); text-align:center;">Gagal memuat data.</td></tr>';
+          return;
+        }
+        const data = await res.json();
+        const list = data.leads || data.data || data.items || (Array.isArray(data) ? data : []);
+        SERVER_LEADS = list;
+        populateSourceFilter(data.stats && data.stats.bySource);
+        renderServerLeads(list);
+      } catch (e) {
+        showToast("Error jaringan");
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted); text-align:center;">Error jaringan.</td></tr>';
+      }
+    }
+
+    function renderServerLeads(list) {
+      const tbody = document.getElementById("server-lead-tbody");
+      if (!tbody) return;
+      if (!list || !list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted); text-align:center;">Belum ada lead di server.</td></tr>';
+        return;
+      }
+      const statuses = ["new", "contacted", "qualified", "converted", "lost"];
+      tbody.innerHTML = list.map(l => {
+        const id = l.id;
+        const created = l.created_at || l.createdAt || "";
+        const tgl = created ? String(created).slice(0, 10) : "-";
+        const name = escapeHtml(l.name || "-");
+        const waRaw = l.wa_number || l.waNumber || "";
+        const waDisplay = escapeHtml(waRaw || "-");
+        const waDigits = String(waRaw).replace(/\D/g, "");
+        const waLink = waDigits ? (waDigits.startsWith("0") ? "62" + waDigits.slice(1) : waDigits) : "";
+        const biz = escapeHtml([l.business_name, l.city].filter(Boolean).join(" / ") || "-");
+        const source = escapeHtml(l.source || "-");
+        const status = l.status || "new";
+        let tagsArr = [];
+        try { tagsArr = Array.isArray(l.tags) ? l.tags : (l.tags ? JSON.parse(l.tags) : []); } catch (e) { tagsArr = []; }
+        const tagsTxt = escapeHtml((tagsArr || []).join(", "));
+        const notes = escapeHtml(l.notes || "");
+        const tagsNotes = [tagsTxt ? "🏷 " + tagsTxt : "", notes].filter(Boolean).join(" — ") || "-";
+        const statusOpts = statuses.map(s =>
+          `<option value="${s}"${s === status ? " selected" : ""}>${s}</option>`
+        ).join("");
+        return `
+          <tr>
+            <td>${escapeHtml(tgl)}</td>
+            <td><b>${name}</b></td>
+            <td>${waDisplay}</td>
+            <td>${biz}</td>
+            <td>${source}</td>
+            <td>
+              <select onchange="serverUpdateStatus('${escapeHtml(String(id))}', this.value)" style="font-size:0.78rem; padding:5px;">
+                ${statusOpts}
+              </select>
+            </td>
+            <td>${tagsNotes}</td>
+            <td>
+              ${waLink ? `<a class="btn btn-sm btn-success" href="https://wa.me/${waLink}" target="_blank" rel="noopener">WA</a>` : "-"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function serverUpdateStatus(id, status) {
+      const keyEl = document.getElementById("s-admin-key");
+      const key = (keyEl && keyEl.value.trim()) || sessionStorage.getItem("sc_crm_admin_key") || "";
+      if (!key) { showToast("Isi Admin Key dulu"); return; }
+      try {
+        const res = await fetch(API_BASE + "/api/admin/leads/" + encodeURIComponent(id) + "/update", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-admin-key": key },
+          body: JSON.stringify({ status })
+        });
+        if (!res.ok) { showToast("Gagal update status"); return; }
+        const idx = SERVER_LEADS.findIndex(l => String(l.id) === String(id));
+        if (idx >= 0) SERVER_LEADS[idx].status = status;
+        showToast("Status diperbarui");
+      } catch (e) {
+        showToast("Error jaringan");
+      }
+    }
+
+    function exportServerCSV() {
+      if (!SERVER_LEADS || !SERVER_LEADS.length) { showToast("Tidak ada data untuk diexport"); return; }
+      const headers = ["Tgl", "Nama", "WA", "Usaha", "Kota", "Sumber", "Status", "Tags", "Catatan"];
+      const esc = v => {
+        const s = String(v == null ? "" : v).replace(/"/g, '""').replace(/[\r\n]+/g, " ");
+        return '"' + s + '"';
+      };
+      const rows = SERVER_LEADS.map(l => {
+        let tagsArr = [];
+        try { tagsArr = Array.isArray(l.tags) ? l.tags : (l.tags ? JSON.parse(l.tags) : []); } catch (e) {}
+        return [
+          l.created_at ? String(l.created_at).slice(0, 10) : "",
+          l.name || "",
+          l.wa_number || l.waNumber || "",
+          l.business_name || "",
+          l.city || "",
+          l.source || "",
+          l.status || "",
+          (tagsArr || []).join(", "),
+          l.notes || ""
+        ].map(esc).join(",");
+      });
+      const csv = [headers.map(esc).join(","), ...rows].join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "smartchef_leads_" + todayStr() + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV diexport");
+    }
+
+    (function initServerTab() {
+      const keyEl = document.getElementById("s-admin-key");
+      const saved = sessionStorage.getItem("sc_crm_admin_key");
+      if (keyEl && saved) keyEl.value = saved;
+    })();
 
     renderLeads();
     renderPosts();
