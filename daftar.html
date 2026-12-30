@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Daftar — SmartChef</title>
+  <style>
+    :root{--bg:#f4f6f8;--card:#fff;--primary:#0f4c5c;--accent:#e36414;--text:#1f2933;--muted:#616e7c;--border:#d9e2ec;--success:#1b7a43}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{background:var(--bg);color:var(--text);padding:14px;line-height:1.45}
+    .wrap{max-width:620px;margin:0 auto}
+    header{background:var(--primary);color:#fff;padding:18px;border-radius:12px;margin-bottom:14px}
+    header h1{font-size:1.15rem}
+    header p{font-size:.85rem;opacity:.92;margin-top:4px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+    label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+    input,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--text);background:#fff}
+    fieldset{border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:14px;background:#f8fafc}
+    legend{font-size:.82rem;font-weight:700;color:var(--primary);padding:0 6px}
+    .platforms{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+    .plat{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:#fff;cursor:pointer;font-size:.86rem;font-weight:600}
+    .plat input{width:auto}
+    .follow-box{background:#fff;border:1px dashed var(--border);border-radius:8px;padding:10px;margin-bottom:10px;font-size:.85rem}
+    .follow-box a{color:var(--accent);font-weight:700;text-decoration:none}
+    .confirm{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;font-weight:500;margin-top:6px}
+    .confirm input{width:auto;margin-top:2px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:12px;border:none;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;margin-top:16px;text-decoration:none}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .btn-outline{background:#fff;color:var(--primary);border:1px solid var(--primary);margin-top:10px}
+    .btn-primary{background:var(--primary);color:#fff;margin-top:10px}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+    .msg{font-size:.82rem;margin-top:10px;color:var(--muted);text-align:center}
+    .err{color:#b42318;font-weight:600}
+    .step{border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px;background:#f8fafc;text-align:left}
+    .step b{display:block;font-size:.86rem;color:var(--primary);margin-bottom:4px}
+    .step span{font-size:.84rem}
+    .thanks{text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="page-title">Daftar SmartChef</h1>
+      <p id="page-desc">Isi form singkat di bawah ini.</p>
+    </header>
+
+    <!-- ===== FORM ===== -->
+    <div class="card" id="form-card">
+      <form id="lead-form" novalidate>
+        <div class="grid">
+          <div>
+            <label>Nama *</label>
+            <input id="f-nama" placeholder="Nama lengkap" required />
+          </div>
+          <div>
+            <label>No. WA *</label>
+            <input id="f-wa" inputmode="tel" placeholder="08xxxxxxxxxx" required />
+          </div>
+          <div>
+            <label>Email (opsional)</label>
+            <input id="f-email" type="email" placeholder="nama@email.com" />
+          </div>
+          <div>
+            <label>Kota (opsional)</label>
+            <input id="f-kota" placeholder="Contoh: Bandung" />
+          </div>
+          <div>
+            <label>Usaha / Dapur (opsional)</label>
+            <input id="f-usaha" placeholder="SPPG/MBG, 8 crew" />
+          </div>
+          <div id="sesi-wrap" hidden>
+            <label>Sesi</label>
+            <select id="f-sesi"></select>
+          </div>
+        </div>
+
+        <fieldset id="gate-box" hidden>
+          <legend>Wajib: Follow / Subscribe salah satu</legend>
+          <div class="platforms" id="gate-platforms"></div>
+          <div id="follow-box" class="follow-box" hidden>
+            <p style="margin-bottom:8px;">
+              Buka & follow/subscribe dulu:
+              <a id="follow-link" href="#" target="_blank" rel="noopener">Buka halaman</a>
+            </p>
+            <label for="f-handle">Username / handle Anda (untuk verifikasi, opsional)</label>
+            <input id="f-handle" placeholder="@username" />
+          </div>
+          <label class="confirm">
+            <input type="checkbox" id="f-confirm" />
+            <span>Saya sudah follow / subscribe di platform yang saya pilih *</span>
+          </label>
+        </fieldset>
+
+        <input type="text" id="f-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <button type="submit" class="btn" id="submit-btn">Daftar Sekarang</button>
+        <p id="form-msg" class="msg"></p>
+      </form>
+    </div>
+
+    <!-- ===== TERIMA KASIH ===== -->
+    <div class="card thanks" id="thanks-card" hidden>
+      <h1 id="thanks-title" style="font-size:1.2rem; color:var(--primary); margin-bottom:8px;">Terima kasih! 🎉</h1>
+      <p id="thanks-sub" style="font-size:.9rem; color:var(--muted); margin-bottom:6px;">
+        Pendaftaran Anda sudah kami terima.
+      </p>
+
+      <div id="thanks-gate" class="step" hidden>
+        <b>Pastikan sudah follow / subscribe</b>
+        <span id="thanks-gate-text">Klik tombol di bawah untuk membuka halaman platform yang Anda pilih.</span>
+        <a id="thanks-gate-btn" class="btn btn-accent" href="#" target="_blank" rel="noopener">Follow / Subscribe</a>
+      </div>
+
+      <div id="thanks-wa" class="step" hidden>
+        <b>Langkah berikutnya</b>
+        <span id="thanks-wa-text">Gabung grup WA untuk info & pengingat.</span>
+        <a id="thanks-wa-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Buka Grup WA</a>
+      </div>
+
+      <div id="thanks-shop" class="step" hidden>
+        <b>Lihat toko SmartChef</b>
+        <span>Kunjungi katalog & produk kami.</span>
+        <a id="thanks-shop-btn" class="btn btn-outline" href="#" target="_blank" rel="noopener">Buka Toko</a>
+      </div>
+
+      <a class="btn btn-outline" href="javascript:location.reload()">Daftar lagi</a>
+    </div>
+  </div>
+
+  <script>
+    /* ===== Snippet Unified Lead Capture ===== */
+    window.smartchefSubmitLead = function(opts) {
+      opts = opts || {};
+      var payload = {
+        name: opts.name || "",
+        waNumber: opts.waNumber || opts.wa || "",
+        email: opts.email || "",
+        businessName: opts.businessName || "",
+        city: opts.city || "",
+        businessType: opts.businessType || "",
+        source: opts.source || "landing-page",
+        web: opts.web || location.hostname,
+        campaign: opts.campaign || "",
+        notes: opts.notes || "",
+        tags: Array.isArray(opts.tags) ? opts.tags : (opts.tags ? [opts.tags] : []),
+        metadata: opts.metadata || {}
+      };
+      if (!payload.name || !payload.waNumber) return Promise.resolve({ ok: false, error: "name & waNumber wajib" });
+      return fetch("https://toko.smartchef.my.id/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function(r) { return r.json().catch(function() { return {}; }); })
+        .then(function(data) { return data; })
+        .catch(function(err) { console.warn("[smartchefSubmitLead]", err); return { ok: false, error: "network" }; });
+    };
+
+    /* ===== Konfigurasi dari URL ===== */
+    const Q = new URLSearchParams(location.search);
+    const PENDING_KEY = "sc_pending_lead_v1";
+
+    const CONFIG = {
+      source:   Q.get("s") || "landing-page",
+      campaign: Q.get("c") || "",
+      title:    Q.get("t") || "Daftar SmartChef",
+      desc:     Q.get("d") || "Isi form singkat di bawah ini.",
+      waUrl:    Q.get("wa") || "",
+      shopUrl:  Q.get("shop") || "",
+      thanksTitle: Q.get("thanks") || "Terima kasih! 🎉",
+      gate:     Q.get("gate") === "1",
+      ig:       Q.get("ig") || "",
+      yt:       Q.get("yt") || "",
+      fb:       Q.get("fb") || "",
+      sesiRaw:  Q.get("sesi") || ""
+    };
+
+    const $ = id => document.getElementById(id);
+    document.title = CONFIG.title + " — SmartChef";
+    $("page-title").textContent = CONFIG.title;
+    $("page-desc").textContent = CONFIG.desc;
+    $("thanks-title").textContent = CONFIG.thanksTitle;
+
+    /* ===== Sesi opsional ===== */
+    if (CONFIG.sesiRaw) {
+      const options = CONFIG.sesiRaw.split("|").map(s => s.trim()).filter(Boolean);
+      if (options.length) {
+        $("sesi-wrap").hidden = false;
+        $("f-sesi").innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join("");
+      }
+    }
+
+    /* ===== Gate follow/subscribe ===== */
+    const PLATFORMS = [];
+    if (CONFIG.ig) PLATFORMS.push({ key: "instagram", label: "Instagram", url: CONFIG.ig });
+    if (CONFIG.yt) PLATFORMS.push({ key: "youtube",   label: "YouTube",   url: CONFIG.yt });
+    if (CONFIG.fb) PLATFORMS.push({ key: "facebook",  label: "Facebook",  url: CONFIG.fb });
+    const GATE_ACTIVE = CONFIG.gate && PLATFORMS.length > 0;
+    const followBox = $("follow-box");
+    const followLink = $("follow-link");
+    const handleInput = $("f-handle");
+    const confirmBox = $("f-confirm");
+
+    if (GATE_ACTIVE) {
+      $("gate-box").hidden = false;
+      $("gate-platforms").innerHTML = PLATFORMS.map(p => `
+        <label class="plat">
+          <input type="radio" name="platform" value="${p.key}" /> ${p.label}
+        </label>
+      `).join("");
+      document.querySelectorAll('input[name="platform"]').forEach(r => {
+        r.addEventListener("change", () => {
+          const cfg = PLATFORMS.find(p => p.key === r.value);
+          if (!cfg) return;
+          followBox.hidden = false;
+          followLink.href = cfg.url;
+          followLink.textContent = "Buka " + cfg.label;
+          handleInput.placeholder = cfg.key === "instagram" ? "@username IG" : "Nama akun / handle";
+        });
+      });
+    }
+
+    function getPlatform() {
+      const c = document.querySelector('input[name="platform"]:checked');
+      return c ? c.value : "";
+    }
+
+    /* ===== Retry pending (kalau sebelumnya gagal kirim) ===== */
+    (async function retryPending() {
+      try {
+        const raw = localStorage.getItem(PENDING_KEY);
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        if (!payload || !payload.waNumber) { localStorage.removeItem(PENDING_KEY); return; }
+        const res = await smartchefSubmitLead(payload);
+        if (res && res.ok !== false) localStorage.removeItem(PENDING_KEY);
+      } catch (e) {}
+    })();
+
+    /* ===== Submit ===== */
+    $("lead-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const msg = $("form-msg");
+      msg.textContent = "";
+      msg.className = "msg";
+
+      if ($("f-hp").value.trim()) return; // honeypot
+
+      const name = $("f-nama").value.trim();
+      const wa = $("f-wa").value.trim();
+      const email = $("f-email").value.trim();
+      const kota = $("f-kota").value.trim();
+      const usaha = $("f-usaha").value.trim();
+      const sesi = $("f-sesi").value || "";
+      const platform = getPlatform();
+      const handle = handleInput.value.trim();
+
+      if (!name) return (msg.textContent = "Nama wajib diisi.", msg.className = "msg err");
+      if (!wa) return (msg.textContent = "No. WA wajib diisi.", msg.className = "msg err");
+
+      let platCfg = null;
+      if (GATE_ACTIVE) {
+        if (!platform) return (msg.textContent = "Pilih salah satu: " + PLATFORMS.map(p => p.label).join(" / "), msg.className = "msg err");
+        if (!confirmBox.checked) return (msg.textContent = "Centang konfirmasi sudah follow / subscribe.", msg.className = "msg err");
+        platCfg = PLATFORMS.find(p => p.key === platform);
+      }
+
+      const tags = [CONFIG.campaign || CONFIG.source].filter(Boolean);
+      if (platCfg) tags.push("Follow-" + platCfg.label);
+
+      const payload = {
+        name: name,
+        waNumber: wa,
+        email: email,
+        city: kota,
+        businessType: usaha,
+        source: CONFIG.source,
+        campaign: CONFIG.campaign,
+        tags: tags,
+        notes: CONFIG.title + (sesi ? " (" + sesi + ")" : ""),
+        metadata: Object.assign({
+          page: location.pathname,
+          title: CONFIG.title,
+          session: sesi,
+          kitchen: usaha
+        }, platCfg ? {
+          socialPlatform: platCfg.key,
+          socialHandle: handle,
+          socialConfirmed: true,
+          socialUrl: platCfg.url
+        } : {})
+      };
+
+      const btn = $("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      let result = { ok: false, timeout: true };
+      try {
+        const timeout = new Promise(res => setTimeout(() => res({ ok: false, timeout: true }), 1500));
+        result = await Promise.race([smartchefSubmitLead(payload), timeout]);
+      } catch (err) {
+        result = { ok: false, error: "exception" };
+      }
+
+      if (!result || result.ok === false || result.timeout) {
+        try { localStorage.setItem(PENDING_KEY, JSON.stringify(payload)); } catch (e) {}
+      }
+
+      showThanks(name, platCfg);
+    });
+
+    /* ===== Tampilkan halaman terima kasih ===== */
+    function showThanks(name, platCfg) {
+      $("form-card").hidden = true;
+      const card = $("thanks-card");
+      card.hidden = false;
+
+      $("thanks-title").textContent = CONFIG.thanksTitle;
+      $("thanks-sub").textContent = "Terima kasih, " + name + ". Pendaftaran Anda sudah kami terima.";
+
+      if (platCfg) {
+        $("thanks-gate").hidden = false;
+        $("thanks-gate-text").textContent = "Anda memilih " + platCfg.label + ". Pastikan sudah follow / subscribe:";
+        const btn = $("thanks-gate-btn");
+        btn.href = platCfg.url;
+        btn.textContent = "Buka " + platCfg.label + " SmartChef";
+      } else if (GATE_ACTIVE) {
+        $("thanks-gate").hidden = false;
+        $("thanks-gate-text").textContent = "Jangan lupa follow / subscribe salah satu platform SmartChef:";
+        const btn = $("thanks-gate-btn");
+        const first = PLATFORMS[0];
+        btn.href = first.url;
+        btn.textContent = "Buka " + first.label + " SmartChef";
+      }
+
+      if (CONFIG.waUrl) {
+        $("thanks-wa").hidden = false;
+        const waBtn = $("thanks-wa-btn");
+        waBtn.href = CONFIG.waUrl;
+      }
+      if (CONFIG.shopUrl) {
+        $("thanks-shop").hidden = false;
+        const shopBtn = $("thanks-shop-btn");
+        shopBtn.href = CONFIG.shopUrl;
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
