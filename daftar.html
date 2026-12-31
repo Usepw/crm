@@ -114,7 +114,7 @@
       </div>
 
       <div id="thanks-wa" class="step" hidden>
-        <b>Langkah berikutnya</b>
+        <b id="thanks-wa-title">Langkah berikutnya</b>
         <span id="thanks-wa-text">Gabung grup WA untuk info & pengingat.</span>
         <a id="thanks-wa-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Buka Grup WA</a>
       </div>
@@ -174,7 +174,8 @@
       ig:       Q.get("ig") || "",
       yt:       Q.get("yt") || "",
       fb:       Q.get("fb") || "",
-      sesiRaw:  Q.get("sesi") || ""
+      sesiRaw:  Q.get("sesi") || "",
+      trialWaPhone: Q.get("trial_wa") || "6281545054467"
     };
 
     const $ = id => document.getElementById(id);
@@ -309,11 +310,12 @@
         try { localStorage.setItem(PENDING_KEY, JSON.stringify(payload)); } catch (e) {}
       }
 
-      showThanks(name, platCfg);
+      showThanks(name, platCfg, payload);
     });
 
     /* ===== Tampilkan halaman terima kasih ===== */
-    function showThanks(name, platCfg) {
+    function showThanks(name, platCfg, payload) {
+      payload = payload || {};
       $("form-card").hidden = true;
       const card = $("thanks-card");
       card.hidden = false;
@@ -336,11 +338,35 @@
         btn.textContent = "Buka " + first.label + " SmartChef";
       }
 
-      if (CONFIG.waUrl) {
+      /* ✅ KHUSUS TRIAL 14 HARI: tombol WA aktivasi + pesan otomatis */
+      if (CONFIG.source === "trial-persiapan") {
         $("thanks-wa").hidden = false;
+        $("thanks-wa-title").textContent = "Aktivasi Trial 14 Hari";
+        $("thanks-wa-text").textContent = "Klik tombol di bawah untuk chat via WhatsApp. Data Anda sudah terisi otomatis di pesan.";
         const waBtn = $("thanks-wa-btn");
-        waBtn.href = CONFIG.waUrl;
+        waBtn.textContent = "💬 Chat WhatsApp — Aktivasi Trial";
+
+        const pesan =
+          `Halo Chef Warman / Tim SmartChef,\n\n` +
+          `Saya baru saja mendaftar *Trial 14 Hari Aplikasi Tim Persiapan*.\n` +
+          `Mohon bantu aktivasi trial saya.\n\n` +
+          `Nama   : ${payload.name || "-"}\n` +
+          `No. WA : ${payload.waNumber || "-"}\n` +
+          `Usaha  : ${payload.businessType || "-"}\n` +
+          `Kota   : ${payload.city || "-"}\n` +
+          `Email  : ${payload.email || "-"}\n\n` +
+          `Terima kasih.`;
+
+        waBtn.href = `https://wa.me/${CONFIG.trialWaPhone}?text=${encodeURIComponent(pesan)}`;
+      } else if (CONFIG.waUrl) {
+        /* Perilaku lama untuk lead magnet lain (join grup WA) */
+        $("thanks-wa").hidden = false;
+        $("thanks-wa-title").textContent = "Langkah berikutnya";
+        $("thanks-wa-text").textContent = "Gabung grup WA untuk info & pengingat.";
+        $("thanks-wa-btn").textContent = "Buka Grup WA";
+        $("thanks-wa-btn").href = CONFIG.waUrl;
       }
+
       if (CONFIG.shopUrl) {
         $("thanks-shop").hidden = false;
         const shopBtn = $("thanks-shop-btn");
